@@ -2,6 +2,7 @@
 /*
 !/.gitignore
 !/README.md
+!/LICENSE
 !/Start Ship Page.cmd
 !/server.mjs
 !/schema.mjs

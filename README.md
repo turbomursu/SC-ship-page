@@ -1,3 +1,5 @@
+<img src="web/logo.png" alt="Mursu-soft" width="180">
+
 # SC ship page
 
 Live ship data from Star Citizen in a browser, shown as two MFDs side by side.
@@ -40,5 +42,10 @@ Everything is read-only and stays on your PC; the page cannot be opened from oth
   passphrase is sent only to that local address, and is never shown or saved.
 - The layout of the telemetry messages from `StarCitizen.exe`, kept in `data/schema.json` until the game is updated.
 - `Game.log`, only to know whether your helmet is on, which the API does not send.
+
+## License
+
+Copyright (C) 2026 turbomursu. GNU General Public License, version 2 only (GPL-2.0-only); see [LICENSE](LICENSE). There is
+no warranty.
 
 This is an unofficial fan project, not affiliated with Cloud Imperium Games.
