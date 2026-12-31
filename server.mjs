@@ -116,16 +116,14 @@ function testStream(req, res) {
 }
 
 const FILES = { '/': ['text/html', 'page.html'], '/test': ['text/html', 'page.html'], '/mfd.js': ['text/javascript', 'mfd.js'] };
-const LOGO = fs.readFileSync(path.join(HERE, 'web', 'logo.png'));
 const server = http.createServer((req, res) => {
   const reply = (type, text) => { res.setHeader('Content-Type', type + '; charset=utf-8'); res.end(text); };
   res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Frame-Options', 'DENY'); res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'");
+  res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'");
   if (req.headers.host !== '127.0.0.1:' + PORT || (req.headers['sec-fetch-site'] === 'cross-site' && req.headers['sec-fetch-mode'] !== 'navigate') || req.method !== 'GET') {
     res.writeHead(403); return res.end('Only this PC may read this page.');
   }
   const { pathname } = new URL(req.url, 'http://127.0.0.1');
-  if (pathname === '/logo.png') { res.setHeader('Content-Type', 'image/png'); return res.end(LOGO); }
   if (Object.hasOwn(FILES, pathname)) return reply(FILES[pathname][0], fs.readFileSync(path.join(HERE, 'web', FILES[pathname][1]), 'utf8'));
   if (pathname === '/test-stream' || pathname === '/stream') res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8' });
   if (pathname === '/test-stream') return testStream(req, res);

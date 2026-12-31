@@ -1,5 +1,3 @@
-<img src="web/logo.png" alt="Mursu-soft" width="180">
-
 # SC ship page
 
 Live ship data from Star Citizen in a browser, shown as two MFDs side by side.
@@ -49,3 +47,8 @@ Copyright (C) 2026 turbomursu. GNU General Public License, version 2 only (GPL-2
 no warranty.
 
 This is an unofficial fan project, not affiliated with Cloud Imperium Games.
+
+<p align="center">
+  <img src="docs/logo.png" alt="Mursu-soft" width="240"><br>
+  <b>Proudly vibe-coded with AI</b>
+</p>
