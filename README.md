@@ -4,14 +4,24 @@ Live ship data from Star Citizen in a browser, shown as two MFDs side by side.
 
 ![The page with made-up data: Combat on the left MFD, Pilot on the right](docs/screenshot.png)
 
-## Use
+## Install
 
-1. Install [Node.js](https://nodejs.org) 20.11 or newer. Nothing else needs installing.
-2. Turn on **Game Telemetry** in Star Citizen's options.
-3. Double-click `Start Ship Page.cmd`. The page opens at http://127.0.0.1:4189. Keep the black window open.
+Installers for Windows and 64-bit Linux are in [Releases](https://github.com/turbomursu/SC-ship-page/releases/latest):
+
+- **Windows 10 or 11:** run `SC-Ship-Page-Setup-<version>.exe`. It is not signed, so Windows may warn you: click
+  **More info**, then **Run anyway**.
+- **Linux:** unpack `sc-ship-page-<version>-linux-x64.tar.gz` and run `sh install.sh` in it.
+
+Both let you choose the folder to install to, look for Star Citizen by themselves, and ask for its folder if they cannot
+find it. Node.js is included, and no administrator rights are needed. Step by step: [release/INSTALL.md](release/INSTALL.md).
+
+Turn on **Game Telemetry** in Star Citizen's options, then start **SC Ship Page** from the menu. It has to run on the same
+computer as the game. The page is at http://127.0.0.1:4189 while its window is open.
 
 To try it without the game, open http://127.0.0.1:4189/test. It loops through six made-up situations; `/test?scene=3`
 starts from combat (scenes are 0 to 5).
+
+On Linux it is tested with a stand-in for the game, but not yet with the game itself under Wine or Proton.
 
 ## The page
 
@@ -28,9 +38,9 @@ starts from combat (scenes are 0 to 5).
 
 Environment variables:
 
-- `SC_GAME_DIR`: the folder that holds `LIVE`, `PTU` and so on. Default:
-  `C:/Program Files/Roberts Space Industries/StarCitizen`. The version played last is used.
-- `SHIP_PAGE_PORT`: the port, 4189 by default. `Start Ship Page.cmd` always opens 4189.
+- `SC_GAME_DIR`: the folder that holds `LIVE`, `PTU` and so on. By default the
+  one chosen in the installer, else the page looks for it. The version played last is used.
+- `SHIP_PAGE_PORT`: the port, 4189 by default.
 
 ## What it reads
 
@@ -39,7 +49,20 @@ Everything is read-only and stays on your PC; the page cannot be opened from oth
 - The game's local telemetry API on `127.0.0.1:2942`, with the passphrase from the game's `attributes.xml`. The
   passphrase is sent only to that local address, and is never shown or saved.
 - The layout of the telemetry messages from `StarCitizen.exe`, kept in `data/schema.json` until the game is updated.
+- The folder names in the RSI Launcher's log, only to find where the game is installed.
 - `Game.log`, only to know whether your helmet is on, which the API does not send.
+
+## Run from source
+
+Needs [Node.js](https://nodejs.org) 18 or newer; there is nothing else to install.
+
+```
+npm start          # the page; opens the browser
+npm test
+npm run build      # the installer for the system it runs on, into dist/ (on Windows it needs Inno Setup 6)
+```
+
+GitHub Actions builds both installers, installs and uninstalls them. A tag such as `v1.0.0` publishes them as a release.
 
 ## License
 

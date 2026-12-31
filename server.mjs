@@ -7,20 +7,29 @@ import fs from 'node:fs';
 import http from 'node:http';
 import http2 from 'node:http2';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawn } from 'node:child_process';
+import { find, gameFolder, versions } from './gamefolder.mjs';
 import { follow } from './gamelog.mjs';
 import { loadSchema, makeDecoder, ROOT } from './schema.mjs';
 import * as test from './testdata.mjs';
 
-const HERE = import.meta.dirname, PORT = Number(process.env.SHIP_PAGE_PORT || 4189);
-const GAME = process.env.SC_GAME_DIR || 'C:/Program Files/Roberts Space Industries/StarCitizen';
+const HERE = path.dirname(fileURLToPath(import.meta.url)), PORT = Number(process.env.SHIP_PAGE_PORT || 4189);
 // LIVE, PTU ...: the one whose Game.log was written last is the one being played.
 function target() {
-  let root = path.join(GAME, 'LIVE'), newest = 0;
-  for (const name of fs.existsSync(GAME) ? fs.readdirSync(GAME) : []) {
-    try { const t = fs.statSync(path.join(GAME, name, 'Game.log')).mtimeMs; if (t > newest) { newest = t; root = path.join(GAME, name); } } catch { /* not a game folder */ }
+  const library = gameFolder();
+  if (!library) return null;
+  let root = find(library, 'LIVE'), newest = 0;
+  for (const dir of versions(library)) {
+    try { const t = fs.statSync(find(dir, 'Game.log')).mtimeMs; if (t > newest) { newest = t; root = dir; } } catch { /* never started */ }
   }
-  return { root, attributes: path.join(root, 'user/client/0/Profiles/default/attributes.xml') };
+  return { root, attributes: find(root, 'user/client/0/Profiles/default/attributes.xml') };
 }
+const openPage = () => { // --open: show the page in the browser
+  if (!process.argv.includes('--open')) return;
+  const url = `http://127.0.0.1:${PORT}/`, [cmd, ...args] = process.platform === 'win32' ? ['rundll32', 'url.dll,FileProtocolHandler', url] : ['xdg-open', url];
+  spawn(cmd, args, { detached: true, stdio: 'ignore' }).on('error', () => console.log('Open the page in your browser: ' + url)).unref();
+};
 const OFF = { ok: false, text: 'Connecting to the game' };
 const unescapeXml = s => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
 
@@ -54,7 +63,9 @@ async function connect() {
   if (game || connecting || retry || !wanted()) return;
   connecting = true;
   try {
-    const { root, attributes } = target();
+    const game = target();
+    if (!game) return lost('Star Citizen was not found. Run the installer again to choose its folder');
+    const { root, attributes } = game;
     followHelmet(root);
     let xml; try { xml = await fs.promises.readFile(attributes, 'utf8'); } catch { return lost('Game settings file not found'); }
     const pass = /name="GameTelemetryPassphrase" value="([^"]*)"/.exec(xml)?.[1];
@@ -63,7 +74,7 @@ async function connect() {
     const up = await new Promise(resolve => { session.once('connect', () => resolve(true)); session.once('error', () => resolve(false)); });
     if (!up) { session.destroy(); return lost('Game telemetry is not running. Start the game with Game Telemetry on'); }
     // The layout is read only once the game answers: it comes from the exe of the game that is running.
-    try { decoder = makeDecoder(await loadSchema(path.join(root, 'Bin64', 'StarCitizen.exe'), path.join(HERE, 'data', 'schema.json'))); }
+    try { decoder = makeDecoder(await loadSchema(find(root, 'Bin64/StarCitizen.exe'), path.join(HERE, 'data', 'schema.json'))); }
     catch (e) { session.destroy(); return lost('Could not read the telemetry layout: ' + e.message); }
     if (!wanted()) { session.destroy(); return; }
     stream(session, unescapeXml(pass));
@@ -135,5 +146,8 @@ const server = http.createServer((req, res) => {
   }
   res.writeHead(404); res.end();
 });
-server.on('error', e => { console.log(e.code === 'EADDRINUSE' ? `The ship page is already running: http://127.0.0.1:${PORT}` : e.message); process.exit(1); });
-server.listen(PORT, '127.0.0.1', () => console.log(`Ship page: http://127.0.0.1:${PORT}   (made-up data: /test)`));
+server.on('error', e => {
+  if (e.code !== 'EADDRINUSE') { console.log(e.message); process.exit(1); }
+  console.log(`The ship page is already running: http://127.0.0.1:${PORT}`); openPage(); // nothing else to do: the program ends here
+});
+server.listen(PORT, '127.0.0.1', () => { console.log(`Ship page: http://127.0.0.1:${PORT}   (made-up data: /test)`); openPage(); });

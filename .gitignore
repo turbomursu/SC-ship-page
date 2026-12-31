@@ -10,3 +10,9 @@
 !/testdata.mjs
 !/web/
 !/docs/
+!/gamefolder.mjs
+!/package.json
+!/.gitattributes
+!/.github/
+!/release/
+!/tests/

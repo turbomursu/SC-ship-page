@@ -1,0 +1,15 @@
+{
+  "name": "sc-ship-page",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Live Star Citizen ship data in a browser, as two MFDs side by side",
+  "license": "GPL-2.0-only",
+  "repository": { "type": "git", "url": "https://github.com/turbomursu/SC-ship-page.git" },
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.mjs --open",
+    "test": "node --test tests/ship-page.test.mjs",
+    "build": "node release/build.mjs"
+  }
+}
