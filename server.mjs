@@ -70,7 +70,7 @@ async function connect() {
     let xml; try { xml = await fs.promises.readFile(attributes, 'utf8'); } catch { return lost('Game settings file not found'); }
     const pass = /name="GameTelemetryPassphrase" value="([^"]*)"/.exec(xml)?.[1];
     if (!pass) return lost('Turn on Game Telemetry in the game options');
-    const session = http2.connect('http://127.0.0.1:2942');
+    const session = http2.connect('http://127.0.0.1:' + (process.env.SC_TELEMETRY_PORT || 2942));
     const up = await new Promise(resolve => { session.once('connect', () => resolve(true)); session.once('error', () => resolve(false)); });
     if (!up) { session.destroy(); return lost('Game telemetry is not running. Start the game with Game Telemetry on'); }
     // The layout is read only once the game answers: it comes from the exe of the game that is running.

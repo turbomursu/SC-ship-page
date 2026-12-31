@@ -54,11 +54,19 @@ test('every page draws every test scene without broken values', () => {
     assert.doesNotMatch(pageHtml(page, scenes.frame(n * scenes.LOOP / 6 + 15)), /undefined|NaN|\[object/, `${page}, scene ${n}`);
   }
 });
-test('server: serves the page to this computer only, and says when the game is not running', async t => {
+test('shields are grey in NAV mode, where the game drains them, and red when low in SCM mode', () => {
+  const f = scenes.frame(3 * scenes.LOOP / 6); f.vehicle.state.shields.faces = [0, 0, 0, 0];
+  for (const page of ['ship', 'combat']) for (const [mode, cls] of [['SCM', 'x'], ['NAVIGATION', 'm']]) {
+    f.vehicle.state.master_mode.mode = 'VEHICLE_MASTER_MODE_' + mode;
+    assert.ok(pageHtml(page, f).includes(`SHIELDS</div><div class="v ${cls}">0%`), page + ' ' + mode);
+  }
+  assert.ok(pageHtml('combat', f).includes('f fr m"'));
+});
+test('server: serves the page to this computer only, and says when the game is not running', { timeout: 20000 }, async t => {
   const dir = temp(t), port = 4391, sc = game(dir);
   fs.mkdirSync(path.join(sc, 'LIVE/USER/Client/0/profiles/Default'), { recursive: true });
   fs.writeFileSync(path.join(sc, 'LIVE/USER/Client/0/profiles/Default/attributes.xml'), '<Attr name="GameTelemetryPassphrase" value="x"/>');
-  const server = spawn(process.execPath, [path.join(ROOT, 'server.mjs')], { env: { ...process.env, SHIP_PAGE_PORT: String(port), SC_GAME_DIR: sc } });
+  const server = spawn(process.execPath, [path.join(ROOT, 'server.mjs')], { env: { ...process.env, SHIP_PAGE_PORT: String(port), SC_GAME_DIR: sc, SC_TELEMETRY_PORT: '4394' } });
   t.after(() => { server.kill(); });
   await new Promise((resolve, reject) => { server.stdout.once('data', resolve); server.once('exit', reject); });
   const get = (url, headers = {}) => new Promise((resolve, reject) => http.get({ host: '127.0.0.1', port, path: url, headers }, resolve).on('error', reject));
