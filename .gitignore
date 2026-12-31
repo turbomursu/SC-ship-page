@@ -1,0 +1,11 @@
+# Only the ship page belongs here; everything else in this folder stays out.
+/*
+!/.gitignore
+!/README.md
+!/Start Ship Page.cmd
+!/server.mjs
+!/schema.mjs
+!/gamelog.mjs
+!/testdata.mjs
+!/web/
+!/docs/
